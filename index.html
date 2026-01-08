@@ -1,0 +1,3161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Business Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .tab-active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: 600;
+        }
+        .print-only {
+            display: none;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .print-area {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-10 no-print">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">Business Management System</h1>
+                <p class="text-gray-600 mt-2">Complete solution for services, products, sales, finance and reporting</p>
+            </div>
+            <div class="flex items-center mt-4 md:mt-0">
+                <div class="relative">
+                    <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center text-white font-bold">AD</div>
+                    <span class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white"></span>
+                </div>
+                <div class="ml-3">
+                    <p class="font-medium">Admin User</p>
+                    <p class="text-sm text-gray-500">Administrator</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Navigation Tabs -->
+        <div class="flex flex-wrap border-b border-gray-200 mb-8 no-print">
+            <button id="dashboardTab" class="px-4 py-3 mr-4 text-lg font-medium tab-active">Dashboard</button>
+            <button id="servicesTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Services</button>
+            <button id="productsTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Products</button>
+            <button id="salesTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Sales</button>
+            <button id="appointmentsTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Appointments</button>
+            <button id="suppliersTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Suppliers</button>
+            <button id="financeTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Finance</button>
+            <button id="reportsTab" class="px-4 py-3 mr-4 text-lg font-medium text-gray-600 hover:text-gray-800">Reports</button>
+            <button id="adminTab" class="px-4 py-3 text-lg font-medium text-gray-600 hover:text-gray-800">Admin</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover transition-all duration-300">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Total Revenue</p>
+                            <h3 class="text-2xl font-bold mt-2" id="totalRevenue">$0</h3>
+                            <p class="text-green-500 text-sm mt-1"><i class="fas fa-arrow-up mr-1"></i> Loading...</p>
+                        </div>
+                        <div class="p-3 bg-blue-100 text-blue-600 rounded-xl">
+                            <i class="fas fa-dollar-sign text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover transition-all duration-300">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Active Services</p>
+                            <h3 class="text-2xl font-bold mt-2" id="activeServices">0</h3>
+                            <p class="text-green-500 text-sm mt-1"><i class="fas fa-arrow-up mr-1"></i> View services</p>
+                        </div>
+                        <div class="p-3 bg-purple-100 text-purple-600 rounded-xl">
+                            <i class="fas fa-concierge-bell text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover transition-all duration-300">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Products in Stock</p>
+                            <h3 class="text-2xl font-bold mt-2" id="productsInStock">0</h3>
+                            <p class="text-red-500 text-sm mt-1"><i class="fas fa-exclamation-circle mr-1"></i> Check inventory</p>
+                        </div>
+                        <div class="p-3 bg-green-100 text-green-600 rounded-xl">
+                            <i class="fas fa-boxes text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6 card-hover transition-all duration-300">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-gray-500 text-sm">Pending Appointments</p>
+                            <h3 class="text-2xl font-bold mt-2" id="pendingAppointments">0</h3>
+                            <p class="text-green-500 text-sm mt-1"><i class="fas fa-calendar-alt mr-1"></i> Schedule</p>
+                        </div>
+                        <div class="p-3 bg-yellow-100 text-yellow-600 rounded-xl">
+                            <i class="fas fa-calendar-check text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Recent Sales</h2>
+                    <div id="recentSales" class="space-y-4">
+                        <!-- Recent sales will be loaded here -->
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+                            <p>No recent sales. Start selling from the Sales tab.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Upcoming Appointments</h2>
+                    <div id="upcomingAppointments" class="space-y-4">
+                        <!-- Appointments will be loaded here -->
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-calendar text-4xl mb-4"></i>
+                            <p>No upcoming appointments. Schedule from Appointments tab.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="servicesSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Services Management</h2>
+                <button id="addServiceBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                    <i class="fas fa-plus mr-2"></i> Add Service
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Services will be loaded dynamically -->
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Service Providers</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Name</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Specialty</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Commission %</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Contact</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="serviceProvidersTable">
+                            <!-- Service providers will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                <button id="addProviderBtn" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                    <i class="fas fa-user-plus mr-2"></i> Add Service Provider
+                </button>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="productsSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Products Management</h2>
+                <button id="addProductBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                    <i class="fas fa-plus mr-2"></i> Add Product
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" id="productsContainer">
+                <!-- Products will be loaded dynamically -->
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Low Stock Alert</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-red-50">
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Product</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Current Stock</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Reorder Level</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Supplier</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lowStockTable">
+                            <!-- Low stock products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sales Section -->
+        <section id="salesSection" class="hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column - Products/Services Selection -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                        <div class="flex border-b border-gray-200 mb-6">
+                            <button id="sellProductsTab" class="px-4 py-2 mr-2 font-medium tab-active">Sell Products</button>
+                            <button id="sellServicesTab" class="px-4 py-2 mr-2 font-medium text-gray-600">Sell Services</button>
+                        </div>
+                        
+                        <!-- Products for Sale -->
+                        <div id="productsForSale">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                <!-- Products will be loaded here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Services for Sale -->
+                        <div id="servicesForSale" class="hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                                <!-- Services will be loaded here -->
+                            </div>
+                            
+                            <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">Service Provider</h4>
+                                <select id="serviceProviderSelect" class="w-full px-4 py-2 border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Select Service Provider</option>
+                                </select>
+                                <p class="text-sm text-blue-600 mt-2">Commission will be calculated automatically based on provider's rate</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customer Information -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Customer Information</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Customer Name</label>
+                                <input type="text" id="customerName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter customer name">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Phone Number</label>
+                                <input type="tel" id="customerPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter phone number">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Email Address</label>
+                                <input type="email" id="customerEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter email address">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Cart & Checkout -->
+                <div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-4">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Shopping Cart</h3>
+                        
+                        <div id="cartItems" class="mb-6 max-h-64 overflow-y-auto">
+                            <!-- Cart items will be loaded here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-shopping-cart text-3xl mb-4"></i>
+                                <p>Your cart is empty</p>
+                                <p class="text-sm">Add products or services from the left</p>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-200 pt-4">
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Subtotal:</span>
+                                <span class="font-medium" id="cartSubtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Discount:</span>
+                                <div class="flex items-center">
+                                    <input type="number" id="discountPercent" class="w-16 px-2 py-1 border border-gray-300 rounded text-right mr-1" value="0" min="0" max="100">
+                                    <span class="mr-2">%</span>
+                                    <span class="font-medium" id="discountAmount">$0.00</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-gray-600">Tax (10%):</span>
+                                <span class="font-medium" id="taxAmount">$0.00</span>
+                            </div>
+                            <div class="flex justify-between mb-4 text-lg font-bold">
+                                <span>Total:</span>
+                                <span id="cartTotal">$0.00</span>
+                            </div>
+                            
+                            <div class="flex space-x-3">
+                                <button id="clearCartBtn" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-3 rounded-lg transition-colors duration-300">
+                                    Clear Cart
+                                </button>
+                                <button id="checkoutBtn" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg transition-colors duration-300">
+                                    Checkout
+                                </button>
+                            </div>
+                            
+                            <div class="mt-6 pt-4 border-t border-gray-200">
+                                <h4 class="font-medium text-gray-800 mb-3">Generate Document</h4>
+                                <div class="flex flex-col space-y-2">
+                                    <button id="generateReceiptBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                        <i class="fas fa-receipt mr-2"></i> Generate Receipt
+                                    </button>
+                                    <button id="generateInvoiceBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                        <i class="fas fa-file-invoice mr-2"></i> Generate Invoice
+                                    </button>
+                                    <button id="sendWhatsAppBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                        <i class="fab fa-whatsapp mr-2"></i> Send via WhatsApp
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointments Section -->
+        <section id="appointmentsSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Appointment Scheduling</h2>
+                <button id="addAppointmentBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                    <i class="fas fa-plus mr-2"></i> Schedule Appointment
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Calendar View</h3>
+                        <div id="appointmentCalendar" class="overflow-x-auto">
+                            <!-- Calendar will be generated here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-calendar-alt text-4xl mb-4"></i>
+                                <p>Appointment calendar view would be implemented here</p>
+                                <p class="text-sm mt-2">For this demo, use the "Schedule Appointment" button to add appointments</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Today's Appointments</h3>
+                        <div id="todaysAppointments" class="space-y-4">
+                            <!-- Today's appointments will be loaded here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-clock text-3xl mb-4"></i>
+                                <p>No appointments scheduled for today</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Suppliers Section -->
+        <section id="suppliersSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Supplier Management</h2>
+                <button id="addSupplierBtn" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                    <i class="fas fa-plus mr-2"></i> Add Supplier
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Supplier Directory</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Supplier Name</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Contact</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Products/Supplies</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="suppliersTable">
+                                    <!-- Suppliers will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Order</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Select Supplier</label>
+                                <select id="quickOrderSupplier" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Select a supplier</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Order Details</label>
+                                <textarea id="orderDetails" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="4" placeholder="Enter order details..."></textarea>
+                            </div>
+                            <button id="sendOrderBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg transition-colors duration-300">
+                                <i class="fab fa-whatsapp mr-2"></i> Send Order via WhatsApp
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Finance Section -->
+        <section id="financeSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Financial Management</h2>
+                <div class="flex space-x-3">
+                    <button id="addTransactionBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                        <i class="fas fa-plus mr-2"></i> Add Transaction
+                    </button>
+                    <button id="viewReportsBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                        <i class="fas fa-chart-bar mr-2"></i> View Financial Reports
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column -->
+                <div class="lg:col-span-2">
+                    <!-- Petty Cash -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6 mb-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Petty Cash Management</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-green-800 text-sm font-medium">Current Balance</p>
+                                <p class="text-2xl font-bold text-green-700" id="pettyCashBalance">$500.00</p>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <p class="text-blue-800 text-sm font-medium">This Month Expenses</p>
+                                <p class="text-2xl font-bold text-blue-700" id="monthExpenses">$245.50</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg">
+                                <p class="text-red-800 text-sm font-medium">Pending Reimbursements</p>
+                                <p class="text-2xl font-bold text-red-700" id="pendingReimbursements">$120.00</p>
+                            </div>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="bg-gray-50">
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Date</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Description</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Amount</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Category</th>
+                                        <th class="text-left py-3 px-4 font-medium text-gray-700">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pettyCashTable">
+                                    <!-- Petty cash transactions will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Bank Accounts & Loans -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <div class="flex border-b border-gray-200 mb-6">
+                            <button id="bankAccountsTab" class="px-4 py-2 mr-2 font-medium tab-active">Bank Accounts</button>
+                            <button id="loansTab" class="px-4 py-2 mr-2 font-medium text-gray-600">Loans</button>
+                            <button id="ledgerTab" class="px-4 py-2 font-medium text-gray-600">General Ledger</button>
+                        </div>
+                        
+                        <div id="bankAccountsContent">
+                            <!-- Bank accounts will be loaded here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-university text-4xl mb-4"></i>
+                                <p>Bank account management would be implemented here</p>
+                            </div>
+                        </div>
+                        
+                        <div id="loansContent" class="hidden">
+                            <!-- Loans will be loaded here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-hand-holding-usd text-4xl mb-4"></i>
+                                <p>Loan management would be implemented here</p>
+                            </div>
+                        </div>
+                        
+                        <div id="ledgerContent" class="hidden">
+                            <!-- General ledger will be loaded here -->
+                            <div class="text-center py-8 text-gray-500">
+                                <i class="fas fa-book text-4xl mb-4"></i>
+                                <p>General ledger would be implemented here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column - Financial Reports -->
+                <div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Financial Reports</h3>
+                        <div class="space-y-4">
+                            <button id="profitLossBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg transition-colors duration-300 text-left">
+                                <i class="fas fa-chart-line mr-2"></i> Profit & Loss Statement
+                            </button>
+                            <button id="balanceSheetBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg transition-colors duration-300 text-left">
+                                <i class="fas fa-balance-scale mr-2"></i> Balance Sheet
+                            </button>
+                            <button id="cashFlowBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg transition-colors duration-300 text-left">
+                                <i class="fas fa-money-bill-wave mr-2"></i> Cash Flow Statement
+                            </button>
+                            <button id="taxReportBtn" class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg transition-colors duration-300 text-left">
+                                <i class="fas fa-file-invoice-dollar mr-2"></i> Tax Report
+                            </button>
+                        </div>
+                        
+                        <div class="mt-8 pt-6 border-t border-gray-200">
+                            <h4 class="font-medium text-gray-800 mb-4">Quick Stats</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-sm text-gray-600">Monthly Revenue</p>
+                                    <p class="text-lg font-bold text-green-700">$12,450.00</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Monthly Expenses</p>
+                                    <p class="text-lg font-bold text-red-700">$8,230.50</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-600">Net Profit</p>
+                                    <p class="text-lg font-bold text-blue-700">$4,219.50</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reportsSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Reports & Analytics</h2>
+                <div class="flex space-x-3">
+                    <button id="generateDailyReportBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                        <i class="fas fa-file-pdf mr-2"></i> Daily Report
+                    </button>
+                    <button id="generateMonthlyReportBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                        <i class="fas fa-file-pdf mr-2"></i> Monthly Report
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Report Generator</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Report Type</label>
+                                <select id="reportType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="sales">Sales Report</option>
+                                    <option value="inventory">Inventory Report</option>
+                                    <option value="services">Services Report</option>
+                                    <option value="financial">Financial Report</option>
+                                    <option value="appointments">Appointments Report</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Date Range</label>
+                                <select id="reportDateRange" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="today">Today</option>
+                                    <option value="yesterday">Yesterday</option>
+                                    <option value="this_week">This Week</option>
+                                    <option value="last_week">Last Week</option>
+                                    <option value="this_month">This Month</option>
+                                    <option value="last_month">Last Month</option>
+                                    <option value="custom">Custom Range</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div id="customDateRange" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">Start Date</label>
+                                <input type="date" id="reportStartDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-medium mb-2">End Date</label>
+                                <input type="date" id="reportEndDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <button id="generateReportBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-chart-bar mr-2"></i> Generate Report
+                        </button>
+                        
+                        <div id="reportPreview" class="mt-8 p-4 border border-gray-200 rounded-lg hidden">
+                            <!-- Report preview will be shown here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Reports</h3>
+                        <div class="space-y-4">
+                            <div class="p-4 bg-blue-50 rounded-lg">
+                                <h4 class="font-medium text-blue-800 mb-2">Today's Sales</h4>
+                                <p class="text-2xl font-bold text-blue-700">$1,245.00</p>
+                                <p class="text-sm text-blue-600 mt-1">12 transactions</p>
+                            </div>
+                            <div class="p-4 bg-green-50 rounded-lg">
+                                <h4 class="font-medium text-green-800 mb-2">Monthly Revenue</h4>
+                                <p class="text-2xl font-bold text-green-700">$24,580.00</p>
+                                <p class="text-sm text-green-600 mt-1">Up 12.5% from last month</p>
+                            </div>
+                            <div class="p-4 bg-yellow-50 rounded-lg">
+                                <h4 class="font-medium text-yellow-800 mb-2">Pending Orders</h4>
+                                <p class="text-2xl font-bold text-yellow-700">18</p>
+                                <p class="text-sm text-yellow-600 mt-1">3 awaiting payment</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 pt-6 border-t border-gray-200">
+                            <h4 class="font-medium text-gray-800 mb-4">Export Options</h4>
+                            <div class="space-y-2">
+                                <button class="w-full bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                    <i class="fas fa-file-excel mr-2"></i> Export to Excel
+                                </button>
+                                <button class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                    <i class="fas fa-file-pdf mr-2"></i> Export to PDF
+                                </button>
+                                <button class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                                    <i class="fas fa-file-csv mr-2"></i> Export to CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="adminSection" class="hidden fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Admin Panel</h2>
+                <button id="systemSettingsBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                    <i class="fas fa-cog mr-2"></i> System Settings
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- User Management -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">User Management</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium">John Doe</p>
+                                <p class="text-sm text-gray-600">Administrator</p>
+                            </div>
+                            <button class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium">Jane Smith</p>
+                                <p class="text-sm text-gray-600">Sales Manager</p>
+                            </div>
+                            <button class="text-blue-600 hover:text-blue-800">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                        <button id="addUserBtn" class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-user-plus mr-2"></i> Add New User
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- System Configuration -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">System Configuration</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Tax Rate (%)</label>
+                            <input type="number" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" value="10">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Currency</label>
+                            <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option>USD ($)</option>
+                                <option>EUR (€)</option>
+                                <option>GBP (£)</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-300">
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Backup & Restore -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Backup & Restore</h3>
+                    <div class="space-y-4">
+                        <button class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-database mr-2"></i> Backup Database
+                        </button>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-upload mr-2"></i> Restore Database
+                        </button>
+                        <button class="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-lg transition-colors duration-300">
+                            <i class="fas fa-file-export mr-2"></i> Export All Data
+                        </button>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <h4 class="font-medium text-gray-800 mb-2">System Status</h4>
+                        <div class="flex items-center text-green-600">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            <span>All systems operational</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">Last backup: Today, 02:00 AM</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- All Modals -->
+        <!-- Add Service Modal -->
+        <div id="serviceModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all fade-in">
+                <h3 class="text-xl font-bold mb-4">Add New Service</h3>
+                <form id="serviceForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Service Name</label>
+                        <input type="text" id="serviceName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                        <textarea id="serviceDescription" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Price ($)</label>
+                        <input type="number" id="servicePrice" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Category</label>
+                        <input type="text" id="serviceCategory" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" id="cancelServiceBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-300">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors duration-300">Add Service</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Product Modal -->
+        <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all fade-in">
+                <h3 class="text-xl font-bold mb-4">Add New Product</h3>
+                <form id="productForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Product Name</label>
+                        <input type="text" id="productName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Description</label>
+                        <textarea id="productDescription" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Price ($)</label>
+                            <input type="number" id="productPrice" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Cost ($)</label>
+                            <input type="number" id="productCost" step="0.01" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Stock Quantity</label>
+                            <input type="number" id="productStock" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2">Reorder Level</label>
+                            <input type="number" id="productReorderLevel" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" id="cancelProductBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-300">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-300">Add Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Service Provider Modal -->
+        <div id="providerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 transform transition-all fade-in">
+                <h3 class="text-xl font-bold mb-4">Add Service Provider</h3>
+                <form id="providerForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Full Name</label>
+                        <input type="text" id="providerName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Specialty</label>
+                        <input type="text" id="providerSpecialty" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Commission (%)</label>
+                        <input type="number" id="providerCommission" step="0.1" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">Contact Phone</label>
+                        <input type="tel" id="providerPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" id="cancelProviderBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-300">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-300">Add Provider</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Receipt/Invoice Modal -->
+        <div id="receiptModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 transform transition-all fade-in print-area">
+                <div class="flex justify-between items-center mb-6 no-print">
+                    <h3 class="text-xl font-bold">Sales Receipt</h3>
+                    <div class="flex space-x-2">
+                        <button id="printReceiptBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-300">
+                            <i class="fas fa-print mr-2"></i> Print
+                        </button>
+                        <button id="closeReceiptBtn" class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors duration-300">
+                            Close
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Receipt Content -->
+                <div id="receiptContent" class="border border-gray-300 p-6 rounded-lg">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Business Management System</h2>
+                        <p class="text-gray-600">123 Business Street, City, Country</p>
+                        <p class="text-gray-600">Phone: (123) 456-7890 | Email: info@business.com</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <h4 class="font-medium text-gray-800">Receipt #: <span id="receiptNumber">INV-001</span></h4>
+                            <p>Date: <span id="receiptDate">October 15, 2023</span></p>
+                            <p>Time: <span id="receiptTime">10:30 AM</span></p>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-800">Customer Information</h4>
+                            <p id="receiptCustomerName">John Doe</p>
+                            <p id="receiptCustomerPhone">(123) 456-7890</p>
+                            <p id="receiptCustomerEmail">john@example.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-b border-gray-300 py-3 mb-4">
+                        <div class="grid grid-cols-12 font-medium text-gray-800">
+                            <div class="col-span-6">Item</div>
+                            <div class="col-span-2 text-right">Qty</div>
+                            <div class="col-span-2 text-right">Price</div>
+                            <div class="col-span-2 text-right">Total</div>
+                        </div>
+                    </div>
+                    
+                    <div id="receiptItems" class="mb-6">
+                        <!-- Receipt items will be loaded here -->
+                    </div>
+                    
+                    <div class="border-t border-gray-300 pt-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <p class="text-sm text-gray-600">Payment Method: <span id="receiptPaymentMethod">Cash</span></p>
+                                <p class="text-sm text-gray-600">Thank you for your business!</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span>Subtotal:</span>
+                                    <span id="receiptSubtotal">$0.00</span>
+                                </div>
+                                <div class="flex justify-between mb-1">
+                                    <span>Discount:</span>
+                                    <span id="receiptDiscount">$0.00</span>
+                                </div>
+                                <div class="flex justify-between mb-1">
+                                    <span>Tax (10%):</span>
+                                    <span id="receiptTax">$0.00</span>
+                                </div>
+                                <div class="flex justify-between font-bold text-lg mt-2">
+                                    <span>Total:</span>
+                                    <span id="receiptTotal">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 pt-6 border-t border-gray-300 text-center text-sm text-gray-600">
+                        <p>This is an official receipt. Please keep it for your records.</p>
+                        <p class="mt-1">For any inquiries, contact us at support@business.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Business Management System - Complete Application
+        // Data storage (in a real app, this would be in a database)
+        let businessData = {
+            services: [
+                { id: 1, name: "Website Design", description: "Custom website design and development", price: 1200, category: "Web Development" },
+                { id: 2, name: "SEO Optimization", description: "Search engine optimization services", price: 500, category: "Marketing" },
+                { id: 3, name: "Social Media Management", description: "Monthly social media management", price: 800, category: "Marketing" },
+                { id: 4, name: "Business Consulting", description: "One-on-one business consulting", price: 150, category: "Consulting" }
+            ],
+            products: [
+                { id: 1, name: "Laptop", description: "High-performance business laptop", price: 1200, cost: 900, stock: 15, reorderLevel: 5, supplier: "TechSupplier Inc." },
+                { id: 2, name: "Office Chair", description: "Ergonomic office chair", price: 350, cost: 250, stock: 8, reorderLevel: 3, supplier: "OfficeFurniture Co." },
+                { id: 3, name: "Printer", description: "Color laser printer", price: 450, cost: 320, stock: 5, reorderLevel: 2, supplier: "TechSupplier Inc." },
+                { id: 4, name: "Desk", description: "Executive office desk", price: 600, cost: 400, stock: 3, reorderLevel: 2, supplier: "OfficeFurniture Co." }
+            ],
+            serviceProviders: [
+                { id: 1, name: "Alex Johnson", specialty: "Web Development", commission: 15, phone: "+1-234-567-8901" },
+                { id: 2, name: "Sam Davis", specialty: "Marketing", commission: 10, phone: "+1-234-567-8902" },
+                { id: 3, name: "Taylor Smith", specialty: "Graphic Design", commission: 12, phone: "+1-234-567-8903" }
+            ],
+            sales: [],
+            appointments: [],
+            suppliers: [
+                { id: 1, name: "TechSupplier Inc.", contact: "John Tech", phone: "+1-800-TECH-SUP", supplies: "Electronics, Computers" },
+                { id: 2, name: "OfficeFurniture Co.", contact: "Jane Office", phone: "+1-800-OFFICE", supplies: "Furniture, Office Supplies" },
+                { id: 3, name: "SupplyChain Ltd.", contact: "Bob Supply", phone: "+1-800-SUPPLY", supplies: "General Supplies" }
+            ],
+            pettyCash: [
+                { id: 1, date: "2023-10-15", description: "Office supplies purchase", amount: 45.50, category: "Office Expenses" },
+                { id: 2, date: "2023-10-14", description: "Client lunch meeting", amount: 85.00, category: "Entertainment" },
+                { id: 3, date: "2023-10-13", description: "Printer ink cartridges", amount: 120.00, category: "Office Expenses" }
+            ],
+            cart: [],
+            currentSale: null
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            updateDashboard();
+            loadServices();
+            loadProducts();
+            loadServiceProviders();
+            loadSuppliers();
+            loadPettyCash();
+        });
+
+        function initializeApp() {
+            // Set current date for date inputs
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[type="date"]').forEach(input => {
+                if (!input.value) input.value = today;
+            });
+            
+            // Initialize receipt date and time
+            updateReceiptDateTime();
+        }
+
+        function setupEventListeners() {
+            // Tab Navigation
+            document.getElementById('dashboardTab').addEventListener('click', () => showSection('dashboardSection'));
+            document.getElementById('servicesTab').addEventListener('click', () => showSection('servicesSection'));
+            document.getElementById('productsTab').addEventListener('click', () => showSection('productsSection'));
+            document.getElementById('salesTab').addEventListener('click', () => showSection('salesSection'));
+            document.getElementById('appointmentsTab').addEventListener('click', () => showSection('appointmentsSection'));
+            document.getElementById('suppliersTab').addEventListener('click', () => showSection('suppliersSection'));
+            document.getElementById('financeTab').addEventListener('click', () => showSection('financeSection'));
+            document.getElementById('reportsTab').addEventListener('click', () => showSection('reportsSection'));
+            document.getElementById('adminTab').addEventListener('click', () => showSection('adminSection'));
+            
+            // Sales tabs
+            document.getElementById('sellProductsTab').addEventListener('click', () => showSalesTab('products'));
+            document.getElementById('sellServicesTab').addEventListener('click', () => showSalesTab('services'));
+            
+            // Finance tabs
+            document.getElementById('bankAccountsTab').addEventListener('click', () => showFinanceTab('bankAccounts'));
+            document.getElementById('loansTab').addEventListener('click', () => showFinanceTab('loans'));
+            document.getElementById('ledgerTab').addEventListener('click', () => showFinanceTab('ledger'));
+            
+            // Modal buttons
+            document.getElementById('addServiceBtn').addEventListener('click', () => showModal('serviceModal'));
+            document.getElementById('addProductBtn').addEventListener('click', () => showModal('productModal'));
+            document.getElementById('addProviderBtn').addEventListener('click', () => showModal('providerModal'));
+            document.getElementById('addSupplierBtn').addEventListener('click', () => addSupplier());
+            document.getElementById('addAppointmentBtn').addEventListener('click', () => addAppointment());
+            document.getElementById('addTransactionBtn').addEventListener('click', () => addTransaction());
+            
+            // Cancel buttons
+            document.getElementById('cancelServiceBtn').addEventListener('click', () => hideModal('serviceModal'));
+            document.getElementById('cancelProductBtn').addEventListener('click', () => hideModal('productModal'));
+            document.getElementById('cancelProviderBtn').addEventListener('click', () => hideModal('providerModal'));
+            document.getElementById('closeReceiptBtn').addEventListener('click', () => hideModal('receiptModal'));
+            
+            // Forms
+            document.getElementById('serviceForm').addEventListener('submit', addService);
+            document.getElementById('productForm').addEventListener('submit', addProduct);
+            document.getElementById('providerForm').addEventListener('submit', addServiceProvider);
+            
+            // Cart and sales
+            document.getElementById('clearCartBtn').addEventListener('click', clearCart);
+            document.getElementById('checkoutBtn').addEventListener('click', checkout);
+            document.getElementById('discountPercent').addEventListener('input', updateCartTotals);
+            
+            // Document generation
+            document.getElementById('generateReceiptBtn').addEventListener('click', generateReceipt);
+            document.getElementById('generateInvoiceBtn').addEventListener('click', generateInvoice);
+            document.getElementById('sendWhatsAppBtn').addEventListener('click', sendWhatsApp);
+            document.getElementById('printReceiptBtn').addEventListener('click', printReceipt);
+            
+            // Reports
+            document.getElementById('reportDateRange').addEventListener('change', toggleCustomDateRange);
+            document.getElementById('generateReportBtn').addEventListener('click', generateReport);
+            document.getElementById('generateDailyReportBtn').addEventListener('click', () => generateDailyReport());
+            document.getElementById('generateMonthlyReportBtn').addEventListener('click', () => generateMonthlyReport());
+            
+            // Supplier order
+            document.getElementById('sendOrderBtn').addEventListener('click', sendOrderToWhatsApp);
+            
+            // Financial reports
+            document.getElementById('profitLossBtn').addEventListener('click', () => generateFinancialReport('profitLoss'));
+            document.getElementById('balanceSheetBtn').addEventListener('click', () => generateFinancialReport('balanceSheet'));
+            document.getElementById('cashFlowBtn').addEventListener('click', () => generateFinancialReport('cashFlow'));
+            document.getElementById('taxReportBtn').addEventListener('click', () => generateFinancialReport('taxReport'));
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('fixed')) {
+                    e.target.classList.add('hidden');
+                }
+            });
+        }
+
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-active').forEach(tab => {
+                tab.classList.remove('tab-active');
+                tab.classList.remove('text-gray-800');
+                tab.classList.add('text-gray-600');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update active tab
+            const tabId = sectionId.replace('Section', 'Tab');
+            const tab = document.getElementById(tabId);
+            if (tab) {
+                tab.classList.add('tab-active', 'text-gray-800');
+                tab.classList.remove('text-gray-600');
+            }
+            
+            // Update dashboard if needed
+            if (sectionId === 'dashboardSection') {
+                updateDashboard();
+            }
+        }
+
+        function showSalesTab(tab) {
+            const productsTab = document.getElementById('sellProductsTab');
+            const servicesTab = document.getElementById('sellServicesTab');
+            const productsContent = document.getElementById('productsForSale');
+            const servicesContent = document.getElementById('servicesForSale');
+            
+            if (tab === 'products') {
+                productsTab.classList.add('tab-active');
+                productsTab.classList.remove('text-gray-600');
+                servicesTab.classList.remove('tab-active');
+                servicesTab.classList.add('text-gray-600');
+                productsContent.classList.remove('hidden');
+                servicesContent.classList.add('hidden');
+                loadProductsForSale();
+            } else {
+                servicesTab.classList.add('tab-active');
+                servicesTab.classList.remove('text-gray-600');
+                productsTab.classList.remove('tab-active');
+                productsTab.classList.add('text-gray-600');
+                servicesContent.classList.remove('hidden');
+                productsContent.classList.add('hidden');
+                loadServicesForSale();
+                loadServiceProvidersSelect();
+            }
+        }
+
+        function showFinanceTab(tab) {
+            const bankTab = document.getElementById('bankAccountsTab');
+            const loansTab = document.getElementById('loansTab');
+            const ledgerTab = document.getElementById('ledgerTab');
+            const bankContent = document.getElementById('bankAccountsContent');
+            const loansContent = document.getElementById('loansContent');
+            const ledgerContent = document.getElementById('ledgerContent');
+            
+            // Reset all tabs
+            [bankTab, loansTab, ledgerTab].forEach(t => {
+                t.classList.remove('tab-active', 'text-gray-800');
+                t.classList.add('text-gray-600');
+            });
+            
+            // Hide all content
+            [bankContent, loansContent, ledgerContent].forEach(c => {
+                c.classList.add('hidden');
+            });
+            
+            // Show selected tab
+            if (tab === 'bankAccounts') {
+                bankTab.classList.add('tab-active', 'text-gray-800');
+                bankContent.classList.remove('hidden');
+            } else if (tab === 'loans') {
+                loansTab.classList.add('tab-active', 'text-gray-800');
+                loansContent.classList.remove('hidden');
+            } else if (tab === 'ledger') {
+                ledgerTab.classList.add('tab-active', 'text-gray-800');
+                ledgerContent.classList.remove('hidden');
+            }
+        }
+
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            
+            // Reset forms
+            if (modalId === 'serviceModal') {
+                document.getElementById('serviceForm').reset();
+            } else if (modalId === 'productModal') {
+                document.getElementById('productForm').reset();
+            } else if (modalId === 'providerModal') {
+                document.getElementById('providerForm').reset();
+            }
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            // Calculate totals
+            const totalRevenue = businessData.sales.reduce((sum, sale) => sum + sale.total, 0);
+            const activeServices = businessData.services.length;
+            const productsInStock = businessData.products.reduce((sum, product) => sum + product.stock, 0);
+            const pendingAppointments = businessData.appointments.filter(a => 
+                new Date(a.date) >= new Date() && a.status === 'scheduled'
+            ).length;
+            
+            // Update dashboard cards
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+            document.getElementById('activeServices').textContent = activeServices;
+            document.getElementById('productsInStock').textContent = productsInStock;
+            document.getElementById('pendingAppointments').textContent = pendingAppointments;
+            
+            // Load recent sales
+            loadRecentSales();
+            loadUpcomingAppointments();
+        }
+
+        function loadRecentSales() {
+            const container = document.getElementById('recentSales');
+            container.innerHTML = '';
+            
+            const recentSales = businessData.sales.slice(-5).reverse();
+            
+            if (recentSales.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+                        <p>No recent sales. Start selling from the Sales tab.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            recentSales.forEach(sale => {
+                const saleElement = document.createElement('div');
+                saleElement.className = 'flex justify-between items-center p-4 border border-gray-200 rounded-lg';
+                saleElement.innerHTML = `
+                    <div>
+                        <p class="font-medium">Sale #${sale.id}</p>
+                        <p class="text-sm text-gray-600">${sale.customerName || 'Walk-in Customer'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-green-700">$${sale.total.toFixed(2)}</p>
+                        <p class="text-sm text-gray-600">${formatDate(sale.date)}</p>
+                    </div>
+                `;
+                container.appendChild(saleElement);
+            });
+        }
+
+        function loadUpcomingAppointments() {
+            const container = document.getElementById('upcomingAppointments');
+            container.innerHTML = '';
+            
+            const today = new Date();
+            const upcoming = businessData.appointments
+                .filter(a => new Date(a.date) >= today && a.status === 'scheduled')
+                .sort((a, b) => new Date(a.date) - new Date(b.date))
+                .slice(0, 5);
+            
+            if (upcoming.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-calendar text-4xl mb-4"></i>
+                        <p>No upcoming appointments. Schedule from Appointments tab.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            upcoming.forEach(appointment => {
+                const element = document.createElement('div');
+                element.className = 'p-4 border border-gray-200 rounded-lg';
+                element.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-medium">${appointment.customerName}</p>
+                            <p class="text-sm text-gray-600">${appointment.service}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">${formatDate(appointment.date)}</span>
+                    </div>
+                    <div class="flex items-center mt-3 text-sm text-gray-600">
+                        <i class="fas fa-user mr-2"></i>
+                        <span>${appointment.assignedTo || 'Not assigned'}</span>
+                    </div>
+                `;
+                container.appendChild(element);
+            });
+        }
+
+        // Services Management
+        function loadServices() {
+            const container = document.querySelector('#servicesSection .grid');
+            container.innerHTML = '';
+            
+            businessData.services.forEach(service => {
+                const serviceElement = document.createElement('div');
+                serviceElement.className = 'bg-white rounded-2xl shadow-lg p-6 card-hover transition-all duration-300';
+                serviceElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-lg">${service.name}</h4>
+                            <p class="text-gray-600 text-sm mt-1">${service.category}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">$${service.price.toFixed(2)}</span>
+                    </div>
+                    <p class="text-gray-700 mb-6">${service.description}</p>
+                    <div class="flex justify-between">
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium edit-service" data-id="${service.id}">
+                            <i class="fas fa-edit mr-1"></i> Edit
+                        </button>
+                        <button class="text-red-600 hover:text-red-800 text-sm font-medium delete-service" data-id="${service.id}">
+                            <i class="fas fa-trash mr-1"></i> Delete
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(serviceElement);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.edit-service').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const serviceId = parseInt(this.getAttribute('data-id'));
+                    editService(serviceId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-service').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const serviceId = parseInt(this.getAttribute('data-id'));
+                    deleteService(serviceId);
+                });
+            });
+            
+            // Update service providers table
+            loadServiceProvidersTable();
+        }
+
+        function addService(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('serviceName').value;
+            const description = document.getElementById('serviceDescription').value;
+            const price = parseFloat(document.getElementById('servicePrice').value);
+            const category = document.getElementById('serviceCategory').value;
+            
+            const newId = businessData.services.length > 0 ? 
+                Math.max(...businessData.services.map(s => s.id)) + 1 : 1;
+            
+            businessData.services.push({
+                id: newId,
+                name,
+                description,
+                price,
+                category
+            });
+            
+            hideModal('serviceModal');
+            loadServices();
+            showNotification(`Service "${name}" added successfully!`, 'success');
+            updateDashboard();
+        }
+
+        function editService(id) {
+            const service = businessData.services.find(s => s.id === id);
+            if (!service) return;
+            
+            // For demo purposes, we'll just show an alert
+            // In a real app, this would open an edit form
+            alert(`Edit Service: ${service.name}\n\nThis would open an edit form in a full implementation.`);
+        }
+
+        function deleteService(id) {
+            if (confirm('Are you sure you want to delete this service?')) {
+                const index = businessData.services.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    const deleted = businessData.services.splice(index, 1)[0];
+                    loadServices();
+                    showNotification(`Service "${deleted.name}" deleted successfully!`, 'warning');
+                    updateDashboard();
+                }
+            }
+        }
+
+        function loadServiceProvidersTable() {
+            const table = document.getElementById('serviceProvidersTable');
+            table.innerHTML = '';
+            
+            businessData.serviceProviders.forEach(provider => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${provider.name}</td>
+                    <td class="py-3 px-4">${provider.specialty}</td>
+                    <td class="py-3 px-4">${provider.commission}%</td>
+                    <td class="py-3 px-4">${provider.phone}</td>
+                    <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 mr-3 edit-provider" data-id="${provider.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-800 delete-provider" data-id="${provider.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.edit-provider').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const providerId = parseInt(this.getAttribute('data-id'));
+                    editServiceProvider(providerId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-provider').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const providerId = parseInt(this.getAttribute('data-id'));
+                    deleteServiceProvider(providerId);
+                });
+            });
+        }
+
+        function addServiceProvider(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('providerName').value;
+            const specialty = document.getElementById('providerSpecialty').value;
+            const commission = parseFloat(document.getElementById('providerCommission').value);
+            const phone = document.getElementById('providerPhone').value;
+            
+            const newId = businessData.serviceProviders.length > 0 ? 
+                Math.max(...businessData.serviceProviders.map(p => p.id)) + 1 : 1;
+            
+            businessData.serviceProviders.push({
+                id: newId,
+                name,
+                specialty,
+                commission,
+                phone
+            });
+            
+            hideModal('providerModal');
+            loadServiceProvidersTable();
+            showNotification(`Service provider "${name}" added successfully!`, 'success');
+        }
+
+        function editServiceProvider(id) {
+            const provider = businessData.serviceProviders.find(p => p.id === id);
+            if (!provider) return;
+            
+            alert(`Edit Provider: ${provider.name}\n\nThis would open an edit form in a full implementation.`);
+        }
+
+        function deleteServiceProvider(id) {
+            if (confirm('Are you sure you want to delete this service provider?')) {
+                const index = businessData.serviceProviders.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    const deleted = businessData.serviceProviders.splice(index, 1)[0];
+                    loadServiceProvidersTable();
+                    showNotification(`Service provider "${deleted.name}" deleted successfully!`, 'warning');
+                }
+            }
+        }
+
+        function loadServiceProvidersSelect() {
+            const select = document.getElementById('serviceProviderSelect');
+            select.innerHTML = '<option value="">Select Service Provider</option>';
+            
+            businessData.serviceProviders.forEach(provider => {
+                const option = document.createElement('option');
+                option.value = provider.id;
+                option.textContent = `${provider.name} (${provider.specialty} - ${provider.commission}% commission)`;
+                select.appendChild(option);
+            });
+        }
+
+        // Products Management
+        function loadProducts() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '';
+            
+            businessData.products.forEach(product => {
+                const productElement = document.createElement('div');
+                productElement.className = 'bg-white rounded-2xl shadow-lg p-6 card-hover transition-all duration-300';
+                
+                const stockStatus = product.stock <= product.reorderLevel ? 'Low Stock' : 'In Stock';
+                const stockColor = product.stock <= product.reorderLevel ? 'text-red-600' : 'text-green-600';
+                
+                productElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-lg">${product.name}</h4>
+                            <p class="text-gray-600 text-sm mt-1">SKU: PROD-${product.id.toString().padStart(3, '0')}</p>
+                        </div>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium">$${product.price.toFixed(2)}</span>
+                    </div>
+                    <p class="text-gray-700 mb-4">${product.description}</p>
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <p class="text-sm text-gray-600">Stock: <span class="${stockColor} font-medium">${product.stock} units</span></p>
+                            <p class="text-sm text-gray-600">Reorder at: ${product.reorderLevel} units</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">Cost: $${product.cost.toFixed(2)}</p>
+                            <p class="text-sm font-medium text-green-700">Profit: $${(product.price - product.cost).toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-between">
+                        <button class="text-blue-600 hover:text-blue-800 text-sm font-medium edit-product" data-id="${product.id}">
+                            <i class="fas fa-edit mr-1"></i> Edit
+                        </button>
+                        <button class="text-red-600 hover:text-red-800 text-sm font-medium delete-product" data-id="${product.id}">
+                            <i class="fas fa-trash mr-1"></i> Delete
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(productElement);
+            });
+            
+            // Update low stock table
+            updateLowStockTable();
+            
+            // Add event listeners
+            document.querySelectorAll('.edit-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    editProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+
+        function addProduct(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const description = document.getElementById('productDescription').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const cost = parseFloat(document.getElementById('productCost').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const reorderLevel = parseInt(document.getElementById('productReorderLevel').value);
+            
+            const newId = businessData.products.length > 0 ? 
+                Math.max(...businessData.products.map(p => p.id)) + 1 : 1;
+            
+            businessData.products.push({
+                id: newId,
+                name,
+                description,
+                price,
+                cost,
+                stock,
+                reorderLevel,
+                supplier: "General Supplier"
+            });
+            
+            hideModal('productModal');
+            loadProducts();
+            showNotification(`Product "${name}" added successfully!`, 'success');
+            updateDashboard();
+        }
+
+        function editProduct(id) {
+            const product = businessData.products.find(p => p.id === id);
+            if (!product) return;
+            
+            alert(`Edit Product: ${product.name}\n\nThis would open an edit form in a full implementation.`);
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                const index = businessData.products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    const deleted = businessData.products.splice(index, 1)[0];
+                    loadProducts();
+                    showNotification(`Product "${deleted.name}" deleted successfully!`, 'warning');
+                    updateDashboard();
+                }
+            }
+        }
+
+        function updateLowStockTable() {
+            const table = document.getElementById('lowStockTable');
+            table.innerHTML = '';
+            
+            const lowStockProducts = businessData.products.filter(p => p.stock <= p.reorderLevel);
+            
+            if (lowStockProducts.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="5" class="py-8 text-center text-gray-500">
+                        <i class="fas fa-check-circle text-2xl mb-2"></i>
+                        <p>All products are sufficiently stocked</p>
+                    </td>
+                `;
+                table.appendChild(row);
+                return;
+            }
+            
+            lowStockProducts.forEach(product => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-red-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4 font-medium">${product.name}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">${product.stock} units</span>
+                    </td>
+                    <td class="py-3 px-4">${product.reorderLevel} units</td>
+                    <td class="py-3 px-4">${product.supplier}</td>
+                    <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 reorder-product" data-id="${product.id}">
+                            <i class="fas fa-shopping-cart mr-1"></i> Reorder
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+            
+            // Add event listeners for reorder buttons
+            document.querySelectorAll('.reorder-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    reorderProduct(productId);
+                });
+            });
+        }
+
+        function reorderProduct(id) {
+            const product = businessData.products.find(p => p.id === id);
+            if (!product) return;
+            
+            const supplier = businessData.suppliers.find(s => s.name === product.supplier);
+            const message = `Order for ${product.name}: Need ${product.reorderLevel * 2} units. Current stock: ${product.stock} units. Reorder level: ${product.reorderLevel} units.`;
+            
+            if (supplier) {
+                const whatsappUrl = `https://wa.me/${supplier.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+                window.open(whatsappUrl, '_blank');
+                showNotification(`Opening WhatsApp to order ${product.name} from ${supplier.name}`, 'info');
+            } else {
+                alert(`Reorder request for ${product.name}:\n\n${message}\n\nSupplier contact information not available.`);
+            }
+        }
+
+        // Sales Functions
+        function loadProductsForSale() {
+            const container = document.querySelector('#productsForSale .grid');
+            container.innerHTML = '';
+            
+            businessData.products.forEach(product => {
+                if (product.stock <= 0) return;
+                
+                const productElement = document.createElement('div');
+                productElement.className = 'bg-white border border-gray-200 rounded-xl p-4 hover:bg-gray-50 transition-colors duration-300';
+                productElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="font-medium text-gray-800">${product.name}</h4>
+                            <p class="text-sm text-gray-600">Stock: ${product.stock} units</p>
+                        </div>
+                        <span class="font-bold text-green-700">$${product.price.toFixed(2)}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-4 truncate">${product.description}</p>
+                    <div class="flex items-center">
+                        <input type="number" min="1" max="${product.stock}" value="1" class="w-16 px-2 py-1 border border-gray-300 rounded mr-2 product-quantity" data-id="${product.id}">
+                        <button class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors duration-300 add-to-cart" data-id="${product.id}" data-type="product">
+                            <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(productElement);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const type = this.getAttribute('data-type');
+                    const quantityInput = this.previousElementSibling;
+                    const quantity = parseInt(quantityInput.value) || 1;
+                    
+                    addToCart(id, type, quantity);
+                });
+            });
+        }
+
+        function loadServicesForSale() {
+            const container = document.querySelector('#servicesForSale .grid');
+            container.innerHTML = '';
+            
+            businessData.services.forEach(service => {
+                const serviceElement = document.createElement('div');
+                serviceElement.className = 'bg-white border border-gray-200 rounded-xl p-4 hover:bg-gray-50 transition-colors duration-300';
+                serviceElement.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h4 class="font-medium text-gray-800">${service.name}</h4>
+                            <p class="text-sm text-gray-600">${service.category}</p>
+                        </div>
+                        <span class="font-bold text-purple-700">$${service.price.toFixed(2)}</span>
+                    </div>
+                    <p class="text-sm text-gray-700 mb-4">${service.description}</p>
+                    <button class="w-full bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg transition-colors duration-300 add-to-cart" data-id="${service.id}" data-type="service">
+                        <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                    </button>
+                `;
+                
+                container.appendChild(serviceElement);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.add-to-cart').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-id'));
+                    const type = this.getAttribute('data-type');
+                    
+                    addToCart(id, type, 1);
+                });
+            });
+        }
+
+        function addToCart(id, type, quantity = 1) {
+            let item;
+            
+            if (type === 'product') {
+                item = businessData.products.find(p => p.id === id);
+                if (!item) return;
+                
+                // Check stock
+                if (item.stock < quantity) {
+                    showNotification(`Only ${item.stock} units of ${item.name} available in stock`, 'warning');
+                    return;
+                }
+                
+                // Add to cart
+                const cartItem = {
+                    id: item.id,
+                    name: item.name,
+                    type: 'product',
+                    price: item.price,
+                    quantity: quantity
+                };
+                
+                businessData.cart.push(cartItem);
+                
+                // Update stock (temporarily, will be finalized at checkout)
+                item.stock -= quantity;
+                
+                showNotification(`${quantity} x ${item.name} added to cart`, 'success');
+            } else if (type === 'service') {
+                item = businessData.services.find(s => s.id === id);
+                if (!item) return;
+                
+                const cartItem = {
+                    id: item.id,
+                    name: item.name,
+                    type: 'service',
+                    price: item.price,
+                    quantity: 1
+                };
+                
+                businessData.cart.push(cartItem);
+                showNotification(`${item.name} service added to cart`, 'success');
+            }
+            
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const container = document.getElementById('cartItems');
+            container.innerHTML = '';
+            
+            if (businessData.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-shopping-cart text-3xl mb-4"></i>
+                        <p>Your cart is empty</p>
+                        <p class="text-sm">Add products or services from the left</p>
+                    </div>
+                `;
+                updateCartTotals();
+                return;
+            }
+            
+            businessData.cart.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'flex justify-between items-center p-3 border border-gray-200 rounded-lg mb-2';
+                itemElement.innerHTML = `
+                    <div>
+                        <p class="font-medium">${item.name}</p>
+                        <p class="text-sm text-gray-600">${item.type === 'product' ? 'Product' : 'Service'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-medium">$${(item.price * item.quantity).toFixed(2)}</p>
+                        <div class="flex items-center mt-1">
+                            <button class="text-red-600 hover:text-red-800 remove-from-cart" data-index="${index}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                            <span class="mx-2 text-gray-400">|</span>
+                            <span class="text-sm text-gray-600">Qty: ${item.quantity}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(itemElement);
+            });
+            
+            // Add event listeners for remove buttons
+            document.querySelectorAll('.remove-from-cart').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFromCart(index);
+                });
+            });
+            
+            updateCartTotals();
+        }
+
+        function removeFromCart(index) {
+            if (index < 0 || index >= businessData.cart.length) return;
+            
+            const item = businessData.cart[index];
+            
+            // Restore stock if it's a product
+            if (item.type === 'product') {
+                const product = businessData.products.find(p => p.id === item.id);
+                if (product) {
+                    product.stock += item.quantity;
+                }
+            }
+            
+            businessData.cart.splice(index, 1);
+            updateCartDisplay();
+            showNotification(`Item removed from cart`, 'warning');
+        }
+
+        function updateCartTotals() {
+            const subtotal = businessData.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discountPercent = parseFloat(document.getElementById('discountPercent').value) || 0;
+            const discountAmount = subtotal * (discountPercent / 100);
+            const taxRate = 0.10; // 10% tax
+            const taxAmount = (subtotal - discountAmount) * taxRate;
+            const total = subtotal - discountAmount + taxAmount;
+            
+            document.getElementById('cartSubtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('discountAmount').textContent = `$${discountAmount.toFixed(2)}`;
+            document.getElementById('taxAmount').textContent = `$${taxAmount.toFixed(2)}`;
+            document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function clearCart() {
+            if (businessData.cart.length === 0) return;
+            
+            if (confirm('Are you sure you want to clear the cart?')) {
+                // Restore product stock
+                businessData.cart.forEach(item => {
+                    if (item.type === 'product') {
+                        const product = businessData.products.find(p => p.id === item.id);
+                        if (product) {
+                            product.stock += item.quantity;
+                        }
+                    }
+                });
+                
+                businessData.cart = [];
+                updateCartDisplay();
+                showNotification('Cart cleared', 'warning');
+            }
+        }
+
+        function checkout() {
+            if (businessData.cart.length === 0) {
+                showNotification('Cart is empty. Add items before checking out.', 'warning');
+                return;
+            }
+            
+            const customerName = document.getElementById('customerName').value || 'Walk-in Customer';
+            const customerPhone = document.getElementById('customerPhone').value || '';
+            const customerEmail = document.getElementById('customerEmail').value || '';
+            
+            const subtotal = businessData.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discountPercent = parseFloat(document.getElementById('discountPercent').value) || 0;
+            const discountAmount = subtotal * (discountPercent / 100);
+            const taxRate = 0.10;
+            const taxAmount = (subtotal - discountAmount) * taxRate;
+            const total = subtotal - discountAmount + taxAmount;
+            
+            // Calculate commission if service provider is selected
+            let commission = 0;
+            let serviceProviderId = null;
+            const providerSelect = document.getElementById('serviceProviderSelect');
+            
+            if (providerSelect.value) {
+                serviceProviderId = parseInt(providerSelect.value);
+                const provider = businessData.serviceProviders.find(p => p.id === serviceProviderId);
+                if (provider) {
+                    // Calculate commission on services only
+                    const serviceTotal = businessData.cart
+                        .filter(item => item.type === 'service')
+                        .reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                    
+                    commission = serviceTotal * (provider.commission / 100);
+                }
+            }
+            
+            // Create sale record
+            const saleId = businessData.sales.length > 0 ? 
+                Math.max(...businessData.sales.map(s => s.id)) + 1 : 1;
+            
+            const sale = {
+                id: saleId,
+                date: new Date().toISOString().split('T')[0],
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                items: [...businessData.cart],
+                customerName,
+                customerPhone,
+                customerEmail,
+                subtotal,
+                discount: discountAmount,
+                tax: taxAmount,
+                total,
+                commission,
+                serviceProviderId,
+                paymentMethod: 'Cash'
+            };
+            
+            businessData.sales.push(sale);
+            businessData.currentSale = sale;
+            
+            // Show success message
+            showNotification(`Sale completed successfully! Total: $${total.toFixed(2)}`, 'success');
+            
+            // Clear cart
+            businessData.cart = [];
+            updateCartDisplay();
+            document.getElementById('discountPercent').value = 0;
+            updateCartTotals();
+            
+            // Clear customer info
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerEmail').value = '';
+            
+            // Update dashboard
+            updateDashboard();
+            
+            // Generate receipt automatically
+            generateReceipt();
+        }
+
+        // Document Generation
+        function generateReceipt() {
+            if (!businessData.currentSale) {
+                showNotification('No sale data available. Complete a sale first.', 'warning');
+                return;
+            }
+            
+            const sale = businessData.currentSale;
+            
+            // Update receipt content
+            document.getElementById('receiptNumber').textContent = `INV-${sale.id.toString().padStart(3, '0')}`;
+            document.getElementById('receiptDate').textContent = formatDate(sale.date);
+            document.getElementById('receiptTime').textContent = sale.time;
+            document.getElementById('receiptCustomerName').textContent = sale.customerName;
+            document.getElementById('receiptCustomerPhone').textContent = sale.customerPhone;
+            document.getElementById('receiptCustomerEmail').textContent = sale.customerEmail;
+            document.getElementById('receiptPaymentMethod').textContent = sale.paymentMethod;
+            document.getElementById('receiptSubtotal').textContent = `$${sale.subtotal.toFixed(2)}`;
+            document.getElementById('receiptDiscount').textContent = `$${sale.discount.toFixed(2)}`;
+            document.getElementById('receiptTax').textContent = `$${sale.tax.toFixed(2)}`;
+            document.getElementById('receiptTotal').textContent = `$${sale.total.toFixed(2)}`;
+            
+            // Update receipt items
+            const itemsContainer = document.getElementById('receiptItems');
+            itemsContainer.innerHTML = '';
+            
+            sale.items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'grid grid-cols-12 mb-3';
+                itemElement.innerHTML = `
+                    <div class="col-span-6">${item.name} (${item.type})</div>
+                    <div class="col-span-2 text-right">${item.quantity}</div>
+                    <div class="col-span-2 text-right">$${item.price.toFixed(2)}</div>
+                    <div class="col-span-2 text-right">$${(item.price * item.quantity).toFixed(2)}</div>
+                `;
+                itemsContainer.appendChild(itemElement);
+            });
+            
+            // Show commission if applicable
+            if (sale.commission > 0) {
+                const commissionElement = document.createElement('div');
+                commissionElement.className = 'grid grid-cols-12 mt-4 pt-3 border-t border-gray-200';
+                commissionElement.innerHTML = `
+                    <div class="col-span-10 text-sm text-gray-600">Service Provider Commission:</div>
+                    <div class="col-span-2 text-right text-sm font-medium">$${sale.commission.toFixed(2)}</div>
+                `;
+                itemsContainer.appendChild(commissionElement);
+            }
+            
+            // Show modal
+            showModal('receiptModal');
+        }
+
+        function generateInvoice() {
+            // Similar to receipt but with different formatting
+            generateReceipt(); // For demo, same as receipt
+            showNotification('Invoice generated. Customize as needed for invoices.', 'info');
+        }
+
+        function sendWhatsApp() {
+            if (!businessData.currentSale) {
+                showNotification('No sale data available. Complete a sale first.', 'warning');
+                return;
+            }
+            
+            const sale = businessData.currentSale;
+            const customerPhone = sale.customerPhone.replace(/\D/g, '');
+            
+            if (!customerPhone) {
+                showNotification('Customer phone number is required to send via WhatsApp.', 'warning');
+                return;
+            }
+            
+            // Create message
+            let message = `Hello ${sale.customerName},\n\n`;
+            message += `Thank you for your purchase!\n`;
+            message += `Receipt #: INV-${sale.id.toString().padStart(3, '0')}\n`;
+            message += `Date: ${formatDate(sale.date)}\n`;
+            message += `Time: ${sale.time}\n\n`;
+            message += `Items:\n`;
+            
+            sale.items.forEach(item => {
+                message += `- ${item.quantity}x ${item.name}: $${(item.price * item.quantity).toFixed(2)}\n`;
+            });
+            
+            message += `\nSubtotal: $${sale.subtotal.toFixed(2)}\n`;
+            message += `Discount: $${sale.discount.toFixed(2)}\n`;
+            message += `Tax: $${sale.tax.toFixed(2)}\n`;
+            message += `Total: $${sale.total.toFixed(2)}\n\n`;
+            message += `Thank you for your business!\n`;
+            message += `Business Management System`;
+            
+            // Open WhatsApp
+            const whatsappUrl = `https://wa.me/${customerPhone}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+            
+            showNotification('Opening WhatsApp to send receipt', 'info');
+        }
+
+        function printReceipt() {
+            window.print();
+        }
+
+        function updateReceiptDateTime() {
+            const now = new Date();
+            const date = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            const time = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            document.getElementById('receiptDate').textContent = date;
+            document.getElementById('receiptTime').textContent = time;
+        }
+
+        // Suppliers Management
+        function loadSuppliers() {
+            const table = document.getElementById('suppliersTable');
+            const select = document.getElementById('quickOrderSupplier');
+            
+            table.innerHTML = '';
+            select.innerHTML = '<option value="">Select a supplier</option>';
+            
+            businessData.suppliers.forEach(supplier => {
+                // Table row
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4 font-medium">${supplier.name}</td>
+                    <td class="py-3 px-4">
+                        <p>${supplier.contact}</p>
+                        <p class="text-sm text-gray-600">${supplier.phone}</p>
+                    </td>
+                    <td class="py-3 px-4">${supplier.supplies}</td>
+                    <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 mr-3 contact-supplier" data-phone="${supplier.phone}">
+                            <i class="fab fa-whatsapp"></i>
+                        </button>
+                        <button class="text-red-600 hover:text-red-800 delete-supplier" data-id="${supplier.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+                
+                // Select option
+                const option = document.createElement('option');
+                option.value = supplier.id;
+                option.textContent = `${supplier.name} (${supplier.supplies})`;
+                select.appendChild(option);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.contact-supplier').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const phone = this.getAttribute('data-phone');
+                    contactSupplier(phone);
+                });
+            });
+            
+            document.querySelectorAll('.delete-supplier').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const supplierId = parseInt(this.getAttribute('data-id'));
+                    deleteSupplier(supplierId);
+                });
+            });
+        }
+
+        function addSupplier() {
+            const name = prompt('Enter supplier name:');
+            if (!name) return;
+            
+            const contact = prompt('Enter contact person:');
+            if (!contact) return;
+            
+            const phone = prompt('Enter phone number:');
+            if (!phone) return;
+            
+            const supplies = prompt('Enter supplies/products provided:');
+            if (!supplies) return;
+            
+            const newId = businessData.suppliers.length > 0 ? 
+                Math.max(...businessData.suppliers.map(s => s.id)) + 1 : 1;
+            
+            businessData.suppliers.push({
+                id: newId,
+                name,
+                contact,
+                phone,
+                supplies
+            });
+            
+            loadSuppliers();
+            showNotification(`Supplier "${name}" added successfully!`, 'success');
+        }
+
+        function contactSupplier(phone) {
+            const message = encodeURIComponent("Hello, I would like to inquire about your products/services.");
+            const whatsappUrl = `https://wa.me/${phone.replace(/\D/g, '')}?text=${message}`;
+            window.open(whatsappUrl, '_blank');
+            showNotification('Opening WhatsApp to contact supplier', 'info');
+        }
+
+        function deleteSupplier(id) {
+            if (confirm('Are you sure you want to delete this supplier?')) {
+                const index = businessData.suppliers.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    const deleted = businessData.suppliers.splice(index, 1)[0];
+                    loadSuppliers();
+                    showNotification(`Supplier "${deleted.name}" deleted successfully!`, 'warning');
+                }
+            }
+        }
+
+        function sendOrderToWhatsApp() {
+            const supplierId = parseInt(document.getElementById('quickOrderSupplier').value);
+            const orderDetails = document.getElementById('orderDetails').value.trim();
+            
+            if (!supplierId) {
+                showNotification('Please select a supplier', 'warning');
+                return;
+            }
+            
+            if (!orderDetails) {
+                showNotification('Please enter order details', 'warning');
+                return;
+            }
+            
+            const supplier = businessData.suppliers.find(s => s.id === supplierId);
+            if (!supplier) return;
+            
+            const message = `Order Request\n\nFrom: Business Management System\nDate: ${formatDate(new Date())}\n\nOrder Details:\n${orderDetails}\n\nPlease confirm receipt and estimated delivery date.`;
+            const whatsappUrl = `https://wa.me/${supplier.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+            
+            // Clear form
+            document.getElementById('orderDetails').value = '';
+            
+            showNotification(`Order sent to ${supplier.name} via WhatsApp`, 'success');
+        }
+
+        // Appointments
+        function addAppointment() {
+            const customerName = prompt('Enter customer name:');
+            if (!customerName) return;
+            
+            const service = prompt('Enter service required:');
+            if (!service) return;
+            
+            const date = prompt('Enter appointment date (YYYY-MM-DD):');
+            if (!date) return;
+            
+            const time = prompt('Enter appointment time (HH:MM):');
+            if (!time) return;
+            
+            const assignedTo = prompt('Enter staff member to handle appointment (optional):') || '';
+            
+            const newId = businessData.appointments.length > 0 ? 
+                Math.max(...businessData.appointments.map(a => a.id)) + 1 : 1;
+            
+            businessData.appointments.push({
+                id: newId,
+                customerName,
+                service,
+                date,
+                time,
+                assignedTo,
+                status: 'scheduled'
+            });
+            
+            showNotification(`Appointment scheduled for ${customerName}`, 'success');
+            updateDashboard();
+        }
+
+        // Finance - Petty Cash
+        function loadPettyCash() {
+            const table = document.getElementById('pettyCashTable');
+            table.innerHTML = '';
+            
+            // Update totals
+            const totalExpenses = businessData.pettyCash.reduce((sum, item) => sum + item.amount, 0);
+            document.getElementById('monthExpenses').textContent = `$${totalExpenses.toFixed(2)}`;
+            
+            // Starting balance minus expenses
+            const startingBalance = 500;
+            const currentBalance = startingBalance - totalExpenses;
+            document.getElementById('pettyCashBalance').textContent = `$${currentBalance.toFixed(2)}`;
+            
+            businessData.pettyCash.forEach(transaction => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-100 hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${formatDate(transaction.date)}</td>
+                    <td class="py-3 px-4">${transaction.description}</td>
+                    <td class="py-3 px-4 font-medium">$${transaction.amount.toFixed(2)}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">${transaction.category}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <button class="text-blue-600 hover:text-blue-800 edit-transaction" data-id="${transaction.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.edit-transaction').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const transactionId = parseInt(this.getAttribute('data-id'));
+                    editTransaction(transactionId);
+                });
+            });
+        }
+
+        function addTransaction() {
+            const description = prompt('Enter transaction description:');
+            if (!description) return;
+            
+            const amount = parseFloat(prompt('Enter amount:'));
+            if (!amount || amount <= 0) return;
+            
+            const category = prompt('Enter category (Office Expenses, Entertainment, etc.):') || 'Miscellaneous';
+            
+            const newId = businessData.pettyCash.length > 0 ? 
+                Math.max(...businessData.pettyCash.map(t => t.id)) + 1 : 1;
+            
+            businessData.pettyCash.push({
+                id: newId,
+                date: new Date().toISOString().split('T')[0],
+                description,
+                amount,
+                category
+            });
+            
+            loadPettyCash();
+            showNotification(`Transaction added: $${amount.toFixed(2)}`, 'success');
+        }
+
+        function editTransaction(id) {
+            const transaction = businessData.pettyCash.find(t => t.id === id);
+            if (!transaction) return;
+            
+            alert(`Edit Transaction: ${transaction.description}\n\nThis would open an edit form in a full implementation.`);
+        }
+
+        // Reports
+        function toggleCustomDateRange() {
+            const dateRange = document.getElementById('reportDateRange').value;
+            const customRange = document.getElementById('customDateRange');
+            
+            if (dateRange === 'custom') {
+                customRange.classList.remove('hidden');
+            } else {
+                customRange.classList.add('hidden');
+            }
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const dateRange = document.getElementById('reportDateRange').value;
+            
+            let startDate, endDate;
+            const today = new Date();
+            
+            switch(dateRange) {
+                case 'today':
+                    startDate = endDate = today.toISOString().split('T')[0];
+                    break;
+                case 'yesterday':
+                    const yesterday = new Date(today);
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    startDate = endDate = yesterday.toISOString().split('T')[0];
+                    break;
+                case 'this_week':
+                    const firstDayOfWeek = new Date(today);
+                    firstDayOfWeek.setDate(today.getDate() - today.getDay());
+                    startDate = firstDayOfWeek.toISOString().split('T')[0];
+                    endDate = today.toISOString().split('T')[0];
+                    break;
+                case 'this_month':
+                    startDate = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+                    endDate = today.toISOString().split('T')[0];
+                    break;
+                case 'custom':
+                    startDate = document.getElementById('reportStartDate').value;
+                    endDate = document.getElementById('reportEndDate').value;
+                    break;
+                default:
+                    startDate = endDate = today.toISOString().split('T')[0];
+            }
+            
+            // Generate report based on type
+            let reportContent = '';
+            let reportTitle = '';
+            
+            switch(reportType) {
+                case 'sales':
+                    reportTitle = 'Sales Report';
+                    reportContent = generateSalesReport(startDate, endDate);
+                    break;
+                case 'inventory':
+                    reportTitle = 'Inventory Report';
+                    reportContent = generateInventoryReport();
+                    break;
+                case 'services':
+                    reportTitle = 'Services Report';
+                    reportContent = generateServicesReport();
+                    break;
+                case 'financial':
+                    reportTitle = 'Financial Report';
+                    reportContent = generateFinancialReportContent();
+                    break;
+                case 'appointments':
+                    reportTitle = 'Appointments Report';
+                    reportContent = generateAppointmentsReport(startDate, endDate);
+                    break;
+            }
+            
+            // Display report preview
+            const preview = document.getElementById('reportPreview');
+            preview.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-lg font-bold text-gray-800">${reportTitle}</h4>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 print-report">
+                            <i class="fas fa-print mr-1"></i> Print
+                        </button>
+                        <button class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 download-pdf">
+                            <i class="fas fa-download mr-1"></i> PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-600 mb-4">Period: ${formatDate(startDate)} to ${formatDate(endDate)}</div>
+                <div class="report-content">${reportContent}</div>
+            `;
+            
+            preview.classList.remove('hidden');
+            
+            // Add event listeners for report buttons
+            preview.querySelector('.print-report').addEventListener('click', function() {
+                printReport(reportTitle, preview.querySelector('.report-content').innerHTML);
+            });
+            
+            preview.querySelector('.download-pdf').addEventListener('click', function() {
+                downloadPDF(reportTitle, preview.querySelector('.report-content').innerHTML);
+            });
+            
+            showNotification(`${reportTitle} generated successfully`, 'success');
+        }
+
+        function generateSalesReport(startDate, endDate) {
+            const filteredSales = businessData.sales.filter(sale => 
+                sale.date >= startDate && sale.date <= endDate
+            );
+            
+            if (filteredSales.length === 0) {
+                return '<p class="text-gray-500">No sales data for the selected period.</p>';
+            }
+            
+            const totalSales = filteredSales.reduce((sum, sale) => sum + sale.total, 0);
+            const totalItems = filteredSales.reduce((sum, sale) => sum + sale.items.length, 0);
+            
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-blue-800 font-medium">Total Sales</p>
+                        <p class="text-2xl font-bold text-blue-700">$${totalSales.toFixed(2)}</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <p class="text-green-800 font-medium">Transactions</p>
+                        <p class="text-2xl font-bold text-green-700">${filteredSales.length}</p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-lg">
+                        <p class="text-purple-800 font-medium">Items Sold</p>
+                        <p class="text-2xl font-bold text-purple-700">${totalItems}</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="text-left py-2 px-4 font-medium">Date</th>
+                                <th class="text-left py-2 px-4 font-medium">Customer</th>
+                                <th class="text-left py-2 px-4 font-medium">Items</th>
+                                <th class="text-left py-2 px-4 font-medium">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            filteredSales.forEach(sale => {
+                html += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-2 px-4">${formatDate(sale.date)}</td>
+                        <td class="py-2 px-4">${sale.customerName}</td>
+                        <td class="py-2 px-4">${sale.items.length}</td>
+                        <td class="py-2 px-4 font-medium">$${sale.total.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateInventoryReport() {
+            const lowStockCount = businessData.products.filter(p => p.stock <= p.reorderLevel).length;
+            const outOfStockCount = businessData.products.filter(p => p.stock === 0).length;
+            const totalValue = businessData.products.reduce((sum, product) => sum + (product.cost * product.stock), 0);
+            
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-blue-800 font-medium">Total Products</p>
+                        <p class="text-2xl font-bold text-blue-700">${businessData.products.length}</p>
+                    </div>
+                    <div class="p-4 bg-red-50 rounded-lg">
+                        <p class="text-red-800 font-medium">Low Stock Items</p>
+                        <p class="text-2xl font-bold text-red-700">${lowStockCount}</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <p class="text-green-800 font-medium">Inventory Value</p>
+                        <p class="text-2xl font-bold text-green-700">$${totalValue.toFixed(2)}</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="text-left py-2 px-4 font-medium">Product</th>
+                                <th class="text-left py-2 px-4 font-medium">Stock</th>
+                                <th class="text-left py-2 px-4 font-medium">Reorder Level</th>
+                                <th class="text-left py-2 px-4 font-medium">Value</th>
+                                <th class="text-left py-2 px-4 font-medium">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            businessData.products.forEach(product => {
+                const value = product.cost * product.stock;
+                const status = product.stock === 0 ? 'Out of Stock' : 
+                              product.stock <= product.reorderLevel ? 'Low Stock' : 'In Stock';
+                const statusColor = product.stock === 0 ? 'text-red-600' : 
+                                   product.stock <= product.reorderLevel ? 'text-yellow-600' : 'text-green-600';
+                
+                html += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-2 px-4">${product.name}</td>
+                        <td class="py-2 px-4">${product.stock}</td>
+                        <td class="py-2 px-4">${product.reorderLevel}</td>
+                        <td class="py-2 px-4">$${value.toFixed(2)}</td>
+                        <td class="py-2 px-4"><span class="${statusColor} font-medium">${status}</span></td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateServicesReport() {
+            const totalServices = businessData.services.length;
+            const totalProviders = businessData.serviceProviders.length;
+            
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 bg-purple-50 rounded-lg">
+                        <p class="text-purple-800 font-medium">Total Services</p>
+                        <p class="text-2xl font-bold text-purple-700">${totalServices}</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-blue-800 font-medium">Service Providers</p>
+                        <p class="text-2xl font-bold text-blue-700">${totalProviders}</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <p class="text-green-800 font-medium">Categories</p>
+                        <p class="text-2xl font-bold text-green-700">${[...new Set(businessData.services.map(s => s.category))].length}</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="text-left py-2 px-4 font-medium">Service</th>
+                                <th class="text-left py-2 px-4 font-medium">Category</th>
+                                <th class="text-left py-2 px-4 font-medium">Price</th>
+                                <th class="text-left py-2 px-4 font-medium">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            businessData.services.forEach(service => {
+                html += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-2 px-4">${service.name}</td>
+                        <td class="py-2 px-4">${service.category}</td>
+                        <td class="py-2 px-4 font-medium">$${service.price.toFixed(2)}</td>
+                        <td class="py-2 px-4">${service.description}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateFinancialReportContent() {
+            const totalRevenue = businessData.sales.reduce((sum, sale) => sum + sale.total, 0);
+            const totalExpenses = businessData.pettyCash.reduce((sum, item) => sum + item.amount, 0);
+            const netProfit = totalRevenue - totalExpenses;
+            
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <p class="text-green-800 font-medium">Total Revenue</p>
+                        <p class="text-2xl font-bold text-green-700">$${totalRevenue.toFixed(2)}</p>
+                    </div>
+                    <div class="p-4 bg-red-50 rounded-lg">
+                        <p class="text-red-800 font-medium">Total Expenses</p>
+                        <p class="text-2xl font-bold text-red-700">$${totalExpenses.toFixed(2)}</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-blue-800 font-medium">Net Profit</p>
+                        <p class="text-2xl font-bold text-blue-700">$${netProfit.toFixed(2)}</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h5 class="font-bold text-gray-800 mb-3">Recent Transactions</h5>
+                        <div class="space-y-3">
+            `;
+            
+            // Show recent sales
+            const recentSales = businessData.sales.slice(-3).reverse();
+            recentSales.forEach(sale => {
+                html += `
+                    <div class="p-3 border border-gray-200 rounded-lg">
+                        <div class="flex justify-between">
+                            <span class="font-medium">Sale #${sale.id}</span>
+                            <span class="text-green-700">+$${sale.total.toFixed(2)}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">${sale.customerName} • ${formatDate(sale.date)}</p>
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="font-bold text-gray-800 mb-3">Recent Expenses</h5>
+                        <div class="space-y-3">
+            `;
+            
+            // Show recent expenses
+            const recentExpenses = businessData.pettyCash.slice(-3).reverse();
+            recentExpenses.forEach(expense => {
+                html += `
+                    <div class="p-3 border border-gray-200 rounded-lg">
+                        <div class="flex justify-between">
+                            <span class="font-medium">${expense.description}</span>
+                            <span class="text-red-700">-$${expense.amount.toFixed(2)}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">${expense.category} • ${formatDate(expense.date)}</p>
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateAppointmentsReport(startDate, endDate) {
+            const filteredAppointments = businessData.appointments.filter(appointment => 
+                appointment.date >= startDate && appointment.date <= endDate
+            );
+            
+            if (filteredAppointments.length === 0) {
+                return '<p class="text-gray-500">No appointments for the selected period.</p>';
+            }
+            
+            const scheduled = filteredAppointments.filter(a => a.status === 'scheduled').length;
+            const completed = filteredAppointments.filter(a => a.status === 'completed').length;
+            const cancelled = filteredAppointments.filter(a => a.status === 'cancelled').length;
+            
+            let html = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <p class="text-blue-800 font-medium">Scheduled</p>
+                        <p class="text-2xl font-bold text-blue-700">${scheduled}</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <p class="text-green-800 font-medium">Completed</p>
+                        <p class="text-2xl font-bold text-green-700">${completed}</p>
+                    </div>
+                    <div class="p-4 bg-red-50 rounded-lg">
+                        <p class="text-red-800 font-medium">Cancelled</p>
+                        <p class="text-2xl font-bold text-red-700">${cancelled}</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-50">
+                                <th class="text-left py-2 px-4 font-medium">Date</th>
+                                <th class="text-left py-2 px-4 font-medium">Customer</th>
+                                <th class="text-left py-2 px-4 font-medium">Service</th>
+                                <th class="text-left py-2 px-4 font-medium">Assigned To</th>
+                                <th class="text-left py-2 px-4 font-medium">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            filteredAppointments.forEach(appointment => {
+                const statusColor = appointment.status === 'scheduled' ? 'text-blue-600' : 
+                                   appointment.status === 'completed' ? 'text-green-600' : 'text-red-600';
+                
+                html += `
+                    <tr class="border-b border-gray-100">
+                        <td class="py-2 px-4">${formatDate(appointment.date)} ${appointment.time}</td>
+                        <td class="py-2 px-4">${appointment.customerName}</td>
+                        <td class="py-2 px-4">${appointment.service}</td>
+                        <td class="py-2 px-4">${appointment.assignedTo || 'Not assigned'}</td>
+                        <td class="py-2 px-4"><span class="${statusColor} font-medium">${appointment.status}</span></td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        function generateFinancialReport(type) {
+            let title = '';
+            let content = '';
+            
+            switch(type) {
+                case 'profitLoss':
+                    title = 'Profit & Loss Statement';
+                    content = generateProfitLossReport();
+                    break;
+                case 'balanceSheet':
+                    title = 'Balance Sheet';
+                    content = generateBalanceSheetReport();
+                    break;
+                case 'cashFlow':
+                    title = 'Cash Flow Statement';
+                    content = generateCashFlowReport();
+                    break;
+                case 'taxReport':
+                    title = 'Tax Report';
+                    content = generateTaxReport();
+                    break;
+            }
+            
+            const preview = document.getElementById('reportPreview');
+            preview.innerHTML = `
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-lg font-bold text-gray-800">${title}</h4>
+                    <div class="flex space-x-2">
+                        <button class="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 print-report">
+                            <i class="fas fa-print mr-1"></i> Print
+                        </button>
+                        <button class="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 download-pdf">
+                            <i class="fas fa-download mr-1"></i> PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="report-content">${content}</div>
+            `;
+            
+            preview.classList.remove('hidden');
+            
+            // Add event listeners for report buttons
+            preview.querySelector('.print-report').addEventListener('click', function() {
+                printReport(title, preview.querySelector('.report-content').innerHTML);
+            });
+            
+            preview.querySelector('.download-pdf').addEventListener('click', function() {
+                downloadPDF(title, preview.querySelector('.report-content').innerHTML);
+            });
+            
+            showNotification(`${title} generated`, 'success');
+        }
+
+        function generateProfitLossReport() {
+            const totalRevenue = businessData.sales.reduce((sum, sale) => sum + sale.total, 0);
+            const totalExpenses = businessData.pettyCash.reduce((sum, item) => sum + item.amount, 0);
+            const netProfit = totalRevenue - totalExpenses;
+            
+            return `
+                <div class="space-y-6">
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <h5 class="font-bold text-gray-800 mb-3">Revenue</h5>
+                        <div class="pl-4">
+                            <div class="flex justify-between py-2">
+                                <span>Sales Revenue</span>
+                                <span class="font-medium">$${totalRevenue.toFixed(2)}</span>
+                            </div>
+                            <div class="border-t border-gray-300 pt-2 font-bold">
+                                <div class="flex justify-between">
+                                    <span>Total Revenue</span>
+                                    <span class="text-green-700">$${totalRevenue.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <h5 class="font-bold text-gray-800 mb-3">Expenses</h5>
+                        <div class="pl-4">
+                            <div class="flex justify-between py-2">
+                                <span>Operating Expenses</span>
+                                <span class="font-medium">$${totalExpenses.toFixed(2)}</span>
+                            </div>
+                            <div class="border-t border-gray-300 pt-2 font-bold">
+                                <div class="flex justify-between">
+                                    <span>Total Expenses</span>
+                                    <span class="text-red-700">$${totalExpenses.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <div class="flex justify-between text-xl font-bold">
+                            <span>Net Profit</span>
+                            <span class="${netProfit >= 0 ? 'text-green-700' : 'text-red-700'}">$${netProfit.toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateBalanceSheetReport() {
+            // Simplified balance sheet for demo
+            const assets = 50000; // Fixed assets
+            const cash = 15000; // Cash on hand
+            const inventory = businessData.products.reduce((sum, product) => sum + (product.cost * product.stock), 0);
+            const totalAssets = assets + cash + inventory;
+            
+            const liabilities = 10000; // Loans and debts
+            const equity = totalAssets - liabilities;
+            
+            return `
+                <div class="space-y-6">
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <h5 class="font-bold text-gray-800 mb-3">Assets</h5>
+                        <div class="pl-4 space-y-2">
+                            <div class="flex justify-between">
+                                <span>Fixed Assets</span>
+                                <span class="font-medium">$${assets.toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Cash</span>
+                                <span class="font-medium">$${cash.toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Inventory</span>
+                                <span class="font-medium">$${inventory.toFixed(2)}</span>
+                            </div>
+                            <div class="border-t border-gray-300 pt-2 font-bold">
+                                <div class="flex justify-between">
+                                    <span>Total Assets</span>
+                                    <span class="text-green-700">$${totalAssets.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4 bg-gray-50 rounded-lg">
+                        <h5 class="font-bold text-gray-800 mb-3">Liabilities & Equity</h5>
+                        <div class="pl-4 space-y-2">
+                            <div class="flex justify-between">
+                                <span>Liabilities</span>
+                                <span class="font-medium">$${liabilities.toFixed(2)}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Owner's Equity</span>
+                                <span class="font-medium">$${equity.toFixed(2)}</span>
+                            </div>
+                            <div class="border-t border-gray-300 pt-2 font-bold">
+                                <div class="flex justify-between">
+                                    <span>Total Liabilities & Equity</span>
+                                    <span class="text-green-700">$${(liabilities + equity).toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateDailyReport() {
+            const today = new Date().toISOString().split('T')[0];
+            const todaySales = businessData.sales.filter(sale => sale.date === today);
+            const todayRevenue = todaySales.reduce((sum, sale) => sum + sale.total, 0);
+            const todayTransactions = todaySales.length;
+            
+            let content = `
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-center mb-6">Daily Report - ${formatDate(today)}</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="p-4 bg-blue-50 rounded-lg">
+                            <p class="text-blue-800 font-medium">Today's Revenue</p>
+                            <p class="text-3xl font-bold text-blue-700">$${todayRevenue.toFixed(2)}</p>
+                        </div>
+                        <div class="p-4 bg-green-50 rounded-lg">
+                            <p class="text-green-800 font-medium">Transactions</p>
+                            <p class="text-3xl font-bold text-green-700">${todayTransactions}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-bold text-gray-800 mb-3">Today's Sales</h4>
+            `;
+            
+            if (todaySales.length === 0) {
+                content += '<p class="text-gray-500">No sales today.</p>';
+            } else {
+                content += '<div class="space-y-3">';
+                todaySales.forEach(sale => {
+                    content += `
+                        <div class="p-3 border border-gray-200 rounded-lg">
+                            <div class="flex justify-between">
+                                <span class="font-medium">Sale #${sale.id}</span>
+                                <span class="text-green-700">$${sale.total.toFixed(2)}</span>
+                            </div>
+                            <p class="text-sm text-gray-600">Customer: ${sale.customerName} | Time: ${sale.time}</p>
+                        </div>
+                    `;
+                });
+                content += '</div>';
+            }
+            
+            content += `
+                    </div>
+                    
+                    <div class="text-center text-sm text-gray-600 mt-8">
+                        <p>Report generated on ${new Date().toLocaleString()}</p>
+                        <p class="mt-1">Business Management System</p>
+                    </div>
+                </div>
+            `;
+            
+            downloadPDF(`Daily Report - ${formatDate(today)}`, content);
+            showNotification('Daily report downloaded as PDF', 'success');
+        }
+
+        function generateMonthlyReport() {
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+            const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split('T')[0];
+            
+            const monthSales = businessData.sales.filter(sale => sale.date >= firstDayOfMonth && sale.date <= lastDayOfMonth);
+            const monthRevenue = monthSales.reduce((sum, sale) => sum + sale.total, 0);
+            const monthTransactions = monthSales.length;
+            
+            const monthName = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            
+            let content = `
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-center mb-6">Monthly Report - ${monthName}</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="p-4 bg-blue-50 rounded-lg">
+                            <p class="text-blue-800 font-medium">Monthly Revenue</p>
+                            <p class="text-3xl font-bold text-blue-700">$${monthRevenue.toFixed(2)}</p>
+                        </div>
+                        <div class="p-4 bg-green-50 rounded-lg">
+                            <p class="text-green-800 font-medium">Transactions</p>
+                            <p class="text-3xl font-bold text-green-700">${monthTransactions}</p>
+                        </div>
+                        <div class="p-4 bg-purple-50 rounded-lg">
+                            <p class="text-purple-800 font-medium">Average Sale</p>
+                            <p class="text-3xl font-bold text-purple-700">$${monthTransactions > 0 ? (monthRevenue / monthTransactions).toFixed(2) : '0.00'}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-bold text-gray-800 mb-3">Monthly Summary</h4>
+                        <div class="space-y-4">
+                            <div class="p-3 border border-gray-200 rounded-lg">
+                                <p class="font-medium">Total Products in Stock: ${businessData.products.reduce((sum, product) => sum + product.stock, 0)} units</p>
+                            </div>
+                            <div class="p-3 border border-gray-200 rounded-lg">
+                                <p class="font-medium">Active Services: ${businessData.services.length}</p>
+                            </div>
+                            <div class="p-3 border border-gray-200 rounded-lg">
+                                <p class="font-medium">Service Providers: ${businessData.serviceProviders.length}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center text-sm text-gray-600 mt-8">
+                        <p>Report generated on ${new Date().toLocaleString()}</p>
+                        <p class="mt-1">Business Management System</p>
+                    </div>
+                </div>
+            `;
+            
+            downloadPDF(`Monthly Report - ${monthName}`, content);
+            showNotification('Monthly report downloaded as PDF', 'success');
+        }
+
+        function printReport(title, content) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>${title}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 20px; }
+                            h1 { color: #333; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                            th { background-color: #f4f4f4; }
+                            .total { font-weight: bold; font-size: 1.2em; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>${title}</h1>
+                        <p>Generated on: ${new Date().toLocaleString()}</p>
+                        <div>${content}</div>
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function downloadPDF(title, content) {
+            // For a real implementation, you would use a proper PDF generation library
+            // This is a simplified version for demonstration
+            const element = document.createElement('div');
+            element.innerHTML = `
+                <div style="padding: 20px; font-family: Arial, sans-serif;">
+                    <h1 style="color: #333; text-align: center;">${title}</h1>
+                    <p style="text-align: center; color: #666;">Generated on: ${new Date().toLocaleString()}</p>
+                    <div style="margin-top: 30px;">${content}</div>
+                    <div style="margin-top: 50px; text-align: center; color: #999; font-size: 12px;">
+                        <p>Business Management System</p>
+                        <p>This is an official report</p>
+                    </div>
+                </div>
+            `;
+            
+            // In a real app, you would use jsPDF or similar library here
+            // For this demo, we'll just open a new window with the content
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(element.innerHTML);
+            printWindow.document.close();
+            
+            showNotification('PDF generated. Use browser print to save as PDF.', 'info');
+        }
+
+        // Utility Functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg text-white font-medium transform transition-all duration-300 fade-in ${getNotificationColor(type)}`;
+            notification.textContent = message;
+            notification.style.zIndex = '9999';
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100px)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        function getNotificationColor(type) {
+            switch(type) {
+                case 'success': return 'bg-green-600';
+                case 'warning': return 'bg-yellow-600';
+                case 'error': return 'bg-red-600';
+                default: return 'bg-blue-600';
+            }
+        }
+
+        // Additional demo functions for finance section
+        function generateCashFlowReport() {
+            return `
+                <div class="p-4 bg-gray-50 rounded-lg">
+                    <h5 class="font-bold text-gray-800 mb-3">Cash Flow Statement</h5>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="font-medium mb-2">Operating Activities</p>
+                            <div class="pl-4">
+                                <div class="flex justify-between">
+                                    <span>Cash from Sales</span>
+                                    <span class="text-green-700">+$15,000.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Cash Paid for Expenses</span>
+                                    <span class="text-red-700">-$8,500.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-medium mb-2">Investing Activities</p>
+                            <div class="pl-4">
+                                <div class="flex justify-between">
+                                    <span>Equipment Purchase</span>
+                                    <span class="text-red-700">-$3,000.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-300 pt-4 font-bold">
+                            <div class="flex justify-between">
+                                <span>Net Cash Flow</span>
+                                <span class="text-green-700">+$3,500.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateTaxReport() {
+            const totalRevenue = businessData.sales.reduce((sum, sale) => sum + sale.total, 0);
+            const taxRate = 0.10; // 10%
+            const taxAmount = totalRevenue * taxRate;
+            
+            return `
+                <div class="p-4 bg-gray-50 rounded-lg">
+                    <h5 class="font-bold text-gray-800 mb-3">Tax Report</h5>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span>Taxable Revenue</span>
+                            <span class="font-medium">$${totalRevenue.toFixed(2)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Tax Rate</span>
+                            <span class="font-medium">${(taxRate * 100)}%</span>
+                        </div>
+                        <div class="border-t border-gray-300 pt-4 font-bold">
+                            <div class="flex justify-between">
+                                <span>Tax Payable</span>
+                                <span class="text-red-700">$${taxAmount.toFixed(2)}</span>
+                            </div>
+                        </div>
+                        <div class="mt-6 p-3 bg-blue-50 rounded">
+                            <p class="text-sm text-blue-800">Note: This is a simplified tax calculation. Consult with a tax professional for accurate tax reporting.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
